@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import React, { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { QuickPassportButton } from "@/components/reservation/quick-passport-button";
 import { ReservationsListSkeleton } from "@/components/skeleton/reservations-list-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -331,6 +332,7 @@ function ReservationsDesktopTableComponent({
 											</TableCell>
 											<TableCell className="text-right py-3">
 												<div className="flex gap-1 justify-end">
+													<QuickPassportButton reservationId={reservation.id} guestName={reservation.guest_name} photos={reservation.guest_id_photos} />
 													<Button
 														variant="ghost"
 														size="sm"
@@ -659,6 +661,7 @@ function ReservationsDesktopTableComponent({
 											</TableCell>
 											<TableCell className="text-right py-3">
 												<div className="flex gap-1 justify-end">
+													<QuickPassportButton reservationId={reservation.id} guestName={reservation.guest_name} photos={reservation.guest_id_photos} />
 													<Button
 														variant="ghost"
 														size="sm"

@@ -8,6 +8,7 @@ import { useAuth } from "@/context/auth-context";
 import { useReservationsData } from "@/hooks/use-reservations-data";
 import { useToast } from "@/hooks/use-toast";
 import { getCurrencySymbol } from "@/utils/currency";
+import { QuickPassportButton } from "./quick-passport-button";
 import { ReservationActions } from "./reservation-actions";
 
 type Currency = string;
@@ -257,6 +258,7 @@ export function ReservationsMobileCards({
 									</div>
 								</div>
 
+								<div className="flex justify-end -mb-1"><QuickPassportButton reservationId={reservation.id} guestName={reservation.guest_name} photos={reservation.guest_id_photos} compact={false} /></div>
 								<ReservationActions
 									reservation={reservation}
 									onView={() => onViewReservation(reservation.id)}
@@ -372,6 +374,7 @@ export function ReservationsMobileCards({
 									</div>
 								</div>
 
+								<div className="flex justify-end -mb-1"><QuickPassportButton reservationId={reservation.id} guestName={reservation.guest_name} photos={reservation.guest_id_photos} compact={false} /></div>
 								<ReservationActions
 									reservation={reservation}
 									onView={() => onViewReservation(reservation.id)}
