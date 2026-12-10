@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Reconcile Breeze And Tide Villa against the latest sales sheet; add missing stays and mark sheet stays checked out.
+- [ ] Remove Anurag and the August 20 Guest booking, which do not appear in the sheet, with their linked financial records.
+- [ ] Reconcile sheet payment values — waiting for receiving account, payment method, and resolution of conflicting figures/dates.
+
 - [x] Fix endless loading screens (data hooks, startup redirect, page layout timeout + retry card)
 - [x] Smooth animations on sign-in page and page transitions inside the app
 - [x] Phone-friendly spacing above bottom menu
