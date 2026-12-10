@@ -1,8 +1,9 @@
 # Roadmap
 
-- [ ] Reconcile Breeze And Tide Villa against the latest sales sheet; add missing stays and mark sheet stays checked out.
-- [ ] Remove Anurag and the August 20 Guest booking, which do not appear in the sheet, with their linked financial records.
-- [ ] Reconcile sheet payment values — waiting for receiving account, payment method, and resolution of conflicting figures/dates.
+- [x] Reconcile Breeze And Tide Villa against the latest sales sheet; add missing stays and mark sheet stays checked out.
+- [x] Remove Anurag and the August 20 Guest booking, which do not appear in the sheet, with their linked financial records.
+- [x] Settle remaining sheet balances (Airbnb → Airbnb account, others → cash)
+- [ ] Conflicting dates/totals (Oliver, Shanilka, Oleg, Luka) — waits on user
 
 - [x] Fix endless loading screens (data hooks, startup redirect, page layout timeout + retry card)
 - [x] Smooth animations on sign-in page and page transitions inside the app
