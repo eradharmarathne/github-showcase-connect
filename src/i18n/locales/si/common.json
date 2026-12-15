@@ -1589,6 +1589,13 @@
     "deletePaymentHint": "{{date}} දින {{amount}} ගෙවීම මකන්නද? එහි වෙන්කිරීම් නැවත නොගෙවූ ලෙස පෙන්වයි.",
     "delete": "මකන්න",
     "nextSettlement": "ඊළඟ ගෙවීම",
-    "nextSettlementHint": "අවසන් ගෙවූ වෙන්කිරීමට ({{date}}) පසු නවාතැන් {{count}}. ඉදිරි වෙන්කිරීම් {{upcomingCount}}, ආසන්න වශයෙන් {{upcoming}}."
+    "nextSettlementHint": "අවසන් ගෙවූ වෙන්කිරීමට ({{date}}) පසු නවාතැන් {{count}}. ඉදිරි වෙන්කිරීම් {{upcomingCount}}, ආසන්න වශයෙන් {{upcoming}}.",
+    "base": "Commission පදනම (net − bank ගාස්තු)",
+    "editInputs": "Commission සංස්කරණය",
+    "inputsSaved": "Commission යාවත්කාලීන කළා",
+    "defaultRate": "Platform අනුපාතය: {{rate}}%",
+    "netToProperty": "දේපළට ලැබෙන net (අමුත්තා ගෙවූ − platform ගාස්තුව)",
+    "alreadyPaid": "දැනටමත් ගෙවූ commission",
+    "editInputsHint": "Save කළාම booking එකේ total එකත් (අමුත්තා ගෙවූ − platform ගාස්තුව) වෙනස් වෙනවා. Commission දැනටමත් ගෙවලා නම්, වෙනස අඩුවෙන් හෝ වැඩියෙන් ගෙවූ ලෙස පෙන්වයි."
   }
 }

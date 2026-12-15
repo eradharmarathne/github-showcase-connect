@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
 	CheckCircle2,
 	FileSpreadsheet,
+	Pencil,
 	Percent,
 	Trash2,
 	Wallet,
@@ -80,6 +81,7 @@ interface CommissionRow {
 	payout_id: string | null;
 	paid_on: string | null;
 	payout_reference: string | null;
+	agent_rate?: number;
 }
 
 interface Payout {
@@ -162,6 +164,13 @@ const STATE_STYLE: Record<RowState, string> = {
 	pending: "bg-violet-100 text-violet-800 hover:bg-violet-100",
 };
 
+interface EditForm {
+	gross: string;
+	fee: string;
+	bank: string;
+	rate: string;
+}
+
 const today = new Date();
 const emptyPayForm = () => ({
 	paid_on: todayIso,
@@ -181,6 +190,13 @@ export default function CommissionManagement() {
 	const [payOpen, setPayOpen] = useState(false);
 	const [payForm, setPayForm] = useState(emptyPayForm);
 	const [payoutToDelete, setPayoutToDelete] = useState<Payout | null>(null);
+	const [editRow, setEditRow] = useState<CommissionRow | null>(null);
+	const [editForm, setEditForm] = useState<EditForm>({
+		gross: "",
+		fee: "",
+		bank: "",
+		rate: "",
+	});
 	const locationName = getSelectedLocationData()?.name || "";
 
 	const {
@@ -261,6 +277,48 @@ export default function CommissionManagement() {
 		},
 		onError: (e: Error) => toast.error(e.message),
 	});
+
+	const saveInputs = useMutation({
+		mutationFn: async () => {
+			if (!editRow) return;
+			const rate = editForm.rate.trim();
+			const defaultRate = Number(editRow.agent_rate ?? editRow.commission_rate);
+			const { error } = await (supabase as any).rpc(
+				"update_commission_inputs",
+				{
+					p_reservation_id: editRow.reservation_id,
+					p_gross: Number(editForm.gross) || 0,
+					p_platform_fee: Number(editForm.fee) || 0,
+					p_bank_charges: Number(editForm.bank) || 0,
+					p_commission_rate:
+						rate === "" || Number(rate) === defaultRate ? null : Number(rate),
+				},
+			);
+			if (error) throw error;
+		},
+		onSuccess: () => {
+			toast.success(t("commissionManagement.inputsSaved"));
+			setEditRow(null);
+			refresh();
+			queryClient.invalidateQueries({ queryKey: ["reservations"] });
+		},
+		onError: (e: Error) => toast.error(e.message),
+	});
+
+	const openEdit = (row: CommissionRow) => {
+		setEditRow(row);
+		setEditForm({
+			gross: String(Number(row.gross_amount)),
+			fee: String(Number(row.platform_fee)),
+			bank: String(Number(row.bank_charges)),
+			rate: String(Number(row.commission_rate)),
+		});
+	};
+
+	const editNet = (Number(editForm.gross) || 0) - (Number(editForm.fee) || 0);
+	const editBase = editNet - (Number(editForm.bank) || 0);
+	const editCommission =
+		Math.round(editBase * (Number(editForm.rate) || 0)) / 100;
 
 	const currency = rows[0]?.currency || "LKR";
 	const format = (value: number) =>
@@ -594,6 +652,7 @@ export default function CommissionManagement() {
 													<TableHead>
 														{t("commissionManagement.status")}
 													</TableHead>
+													<TableHead className="w-10" />
 												</TableRow>
 											</TableHeader>
 											<TableBody>
@@ -667,6 +726,19 @@ export default function CommissionManagement() {
 																		{r.paid_on}
 																	</div>
 																)}
+															</TableCell>
+															<TableCell>
+																<Button
+																	variant="ghost"
+																	size="icon"
+																	onClick={() => openEdit(r)}
+																	aria-label={t(
+																		"commissionManagement.editInputs",
+																	)}
+																	title={t("commissionManagement.editInputs")}
+																>
+																	<Pencil className="size-4" />
+																</Button>
 															</TableCell>
 														</TableRow>
 													);
@@ -958,6 +1030,142 @@ export default function CommissionManagement() {
 						<Button
 							onClick={() => recordPayout.mutate()}
 							disabled={recordPayout.isPending || !payForm.paid_on}
+						>
+							{t("commissionManagement.save")}
+						</Button>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
+
+			<Dialog
+				open={editRow !== null}
+				onOpenChange={(o) => !o && setEditRow(null)}
+			>
+				<DialogContent>
+					<DialogHeader>
+						<DialogTitle className="flex items-center gap-2">
+							<Pencil className="size-5" />
+							{t("commissionManagement.editInputs")}
+						</DialogTitle>
+						<DialogDescription>
+							{editRow
+								? `${editRow.guest_name} · ${editRow.check_in_date} → ${editRow.check_out_date} · ${platformLabel(editRow)}`
+								: ""}
+						</DialogDescription>
+					</DialogHeader>
+					<div className="space-y-3">
+						<div className="grid grid-cols-2 gap-3">
+							<div className="space-y-1">
+								<Label htmlFor="edit-gross">
+									{t("commissionManagement.gross")}
+								</Label>
+								<Input
+									id="edit-gross"
+									type="number"
+									min="0"
+									step="0.01"
+									value={editForm.gross}
+									onChange={(e) =>
+										setEditForm({ ...editForm, gross: e.target.value })
+									}
+								/>
+							</div>
+							<div className="space-y-1">
+								<Label htmlFor="edit-fee">
+									{t("commissionManagement.platformFee")}
+								</Label>
+								<Input
+									id="edit-fee"
+									type="number"
+									min="0"
+									step="0.01"
+									value={editForm.fee}
+									onChange={(e) =>
+										setEditForm({ ...editForm, fee: e.target.value })
+									}
+								/>
+							</div>
+							<div className="space-y-1">
+								<Label htmlFor="edit-bank">
+									{t("commissionManagement.bankCharges")}
+								</Label>
+								<Input
+									id="edit-bank"
+									type="number"
+									min="0"
+									step="0.01"
+									value={editForm.bank}
+									onChange={(e) =>
+										setEditForm({ ...editForm, bank: e.target.value })
+									}
+								/>
+							</div>
+							<div className="space-y-1">
+								<Label htmlFor="edit-rate">
+									{t("commissionManagement.rate")} (%)
+								</Label>
+								<Input
+									id="edit-rate"
+									type="number"
+									min="0"
+									max="100"
+									step="0.01"
+									value={editForm.rate}
+									onChange={(e) =>
+										setEditForm({ ...editForm, rate: e.target.value })
+									}
+								/>
+								<p className="text-xs text-muted-foreground">
+									{t("commissionManagement.defaultRate", {
+										rate: Number(
+											editRow?.agent_rate ?? editRow?.commission_rate ?? 0,
+										),
+									})}
+								</p>
+							</div>
+						</div>
+						<div className="rounded border p-3 text-sm space-y-1 tabular-nums">
+							<div className="flex justify-between">
+								<span>{t("commissionManagement.netToProperty")}</span>
+								<span>
+									{currency} {format(editNet)}
+								</span>
+							</div>
+							<div className="flex justify-between">
+								<span>{t("commissionManagement.base")}</span>
+								<span>
+									{currency} {format(editBase)}
+								</span>
+							</div>
+							<div className="flex justify-between font-medium">
+								<span>{t("commissionManagement.commission")}</span>
+								<span>
+									{currency} {format(editCommission)}
+								</span>
+							</div>
+							{editRow?.paid_commission !== null &&
+								editRow?.paid_commission !== undefined && (
+									<div className="flex justify-between text-muted-foreground">
+										<span>{t("commissionManagement.alreadyPaid")}</span>
+										<span>
+											{currency} {format(Number(editRow.paid_commission))}
+										</span>
+									</div>
+								)}
+						</div>
+						<p className="text-xs text-muted-foreground">
+							{t("commissionManagement.editInputsHint")}
+						</p>
+					</div>
+					<DialogFooter>
+						<Button variant="outline" onClick={() => setEditRow(null)}>
+							{t("common.cancel")}
+						</Button>
+						<Button
+							onClick={() => saveInputs.mutate()}
+							disabled={
+								saveInputs.isPending || editForm.gross === "" || editBase < 0
+							}
 						>
 							{t("commissionManagement.save")}
 						</Button>

@@ -1589,6 +1589,13 @@
     "deletePaymentHint": "Delete the payment of {{amount}} on {{date}}? Its bookings will show as not paid again.",
     "delete": "Delete",
     "nextSettlement": "Next settlement",
-    "nextSettlementHint": "{{count}} stays after the last settled booking ({{date}}). Upcoming bookings: {{upcomingCount}}, about {{upcoming}}."
+    "nextSettlementHint": "{{count}} stays after the last settled booking ({{date}}). Upcoming bookings: {{upcomingCount}}, about {{upcoming}}.",
+    "base": "Commission base (net − bank charges)",
+    "editInputs": "Edit commission",
+    "inputsSaved": "Commission updated",
+    "defaultRate": "Platform rate: {{rate}}%",
+    "netToProperty": "Net to property (guest paid − platform fee)",
+    "alreadyPaid": "Commission already paid",
+    "editInputsHint": "Saving also updates the booking total (guest paid − platform fee). If commission was already paid, the difference shows as underpaid or overpaid."
   }
 }
