@@ -93,13 +93,7 @@ interface Payout {
 	note: string | null;
 }
 
-type RowState =
-	| "upcoming"
-	| "pending"
-	| "unpaid"
-	| "paid"
-	| "underpaid"
-	| "overpaid";
+type RowState = "upcoming" | "pending" | "unpaid" | "paid" | "underpaid";
 
 interface Totals {
 	count: number;
@@ -109,6 +103,7 @@ interface Totals {
 	base: number;
 	commission: number;
 	paid: number;
+	owed: number;
 }
 
 const todayIso = new Date().toISOString().slice(0, 10);
@@ -126,8 +121,8 @@ const rowState = (row: CommissionRow, lastSettled: string | null): RowState => {
 		return "unpaid";
 	}
 	const diff = Number(row.commission) - Number(row.paid_commission);
-	if (Math.abs(diff) < 0.05) return "paid";
-	return diff > 0 ? "underpaid" : "overpaid";
+	// Paid more than due counts as paid: only shortfalls are shown.
+	return diff >= 0.05 ? "underpaid" : "paid";
 };
 
 const platformLabel = (row: CommissionRow) => {
@@ -143,6 +138,7 @@ const emptyTotals = (): Totals => ({
 	base: 0,
 	commission: 0,
 	paid: 0,
+	owed: 0,
 });
 
 const addTotals = (t: Totals, r: CommissionRow): Totals => ({
@@ -153,13 +149,14 @@ const addTotals = (t: Totals, r: CommissionRow): Totals => ({
 	base: t.base + Number(r.commission_base),
 	commission: t.commission + Number(r.commission),
 	paid: t.paid + Number(r.paid_commission || 0),
+	owed:
+		t.owed + Math.max(Number(r.commission) - Number(r.paid_commission || 0), 0),
 });
 
 const STATE_STYLE: Record<RowState, string> = {
 	paid: "bg-emerald-100 text-emerald-800 hover:bg-emerald-100",
 	unpaid: "bg-rose-100 text-rose-800 hover:bg-rose-100",
 	underpaid: "bg-amber-100 text-amber-800 hover:bg-amber-100",
-	overpaid: "bg-sky-100 text-sky-800 hover:bg-sky-100",
 	upcoming: "bg-muted text-muted-foreground hover:bg-muted",
 	pending: "bg-violet-100 text-violet-800 hover:bg-violet-100",
 };
@@ -374,7 +371,7 @@ export default function CommissionManagement() {
 		return { due, upcoming, pending, unpaid, byPlatform, byMonth };
 	}, [rows, lastSettled]);
 
-	const outstanding = summary.due.commission - summary.due.paid;
+	const outstanding = summary.due.owed;
 	const selectedRows = rows.filter((r) => selected.has(r.reservation_id));
 	const selectedTotal = selectedRows.reduce(
 		(a, r) => a + Number(r.commission),
@@ -418,8 +415,6 @@ export default function CommissionManagement() {
 		const diff = Number(row.commission) - Number(row.paid_commission || 0);
 		if (state === "underpaid")
 			return `${t("commissionManagement.state.underpaid")} ${format(diff)}`;
-		if (state === "overpaid")
-			return `${t("commissionManagement.state.overpaid")} ${format(-diff)}`;
 		return t(`commissionManagement.state.${state}`);
 	};
 
@@ -785,7 +780,7 @@ export default function CommissionManagement() {
 														{format(m.paid)}
 													</TableCell>
 													<TableCell className={money}>
-														{format(m.commission - m.paid)}
+														{format(m.owed)}
 													</TableCell>
 												</TableRow>
 											))}

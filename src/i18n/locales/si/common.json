@@ -1570,7 +1570,6 @@
       "paid": "ගෙවා ඇත",
       "unpaid": "නොගෙවූ",
       "underpaid": "අඩුවෙන් ගෙවූ",
-      "overpaid": "වැඩියෙන් ගෙවූ",
       "upcoming": "ඉදිරි",
       "pending": "ඊළඟ ගෙවීමට"
     },
@@ -1596,6 +1595,6 @@
     "defaultRate": "Platform අනුපාතය: {{rate}}%",
     "netToProperty": "දේපළට ලැබෙන net (අමුත්තා ගෙවූ − platform ගාස්තුව)",
     "alreadyPaid": "දැනටමත් ගෙවූ commission",
-    "editInputsHint": "Save කළාම booking එකේ total එකත් (අමුත්තා ගෙවූ − platform ගාස්තුව) වෙනස් වෙනවා. Commission දැනටමත් ගෙවලා නම්, වෙනස අඩුවෙන් හෝ වැඩියෙන් ගෙවූ ලෙස පෙන්වයි."
+    "editInputsHint": "Save කළාම booking එකේ total එකත් (අමුත්තා ගෙවූ − platform ගාස්තුව) වෙනස් වෙනවා. Commission දැනටමත් ගෙවලා අලුත් ගණන වැඩි නම්, හිඟය අඩුවෙන් ගෙවූ ලෙස පෙන්වයි."
   }
 }
