@@ -48,7 +48,9 @@ interface Reservation {
 	guest_phone?: string;
 	guest_address?: string;
 	guest_id_number?: string;
+	guest_passport_number?: string | null;
 	guest_nationality?: string;
+	guest_privacy_accepted_at?: string | null;
 	adults: number;
 	children: number;
 	check_in_date: string;
@@ -56,6 +58,9 @@ interface Reservation {
 	nights: number;
 	room_rate: number;
 	total_amount: number;
+	gross_amount?: number | null;
+	platform_fee?: number | null;
+	bank_charges?: number | null;
 	advance_amount?: number;
 	paid_amount?: number;
 	balance_amount?: number;
@@ -272,6 +277,7 @@ export function ReservationEditDialog({
 				guest_phone: formData.guest_phone,
 				guest_address: formData.guest_address,
 				guest_id_number: formData.guest_id_number,
+				guest_passport_number: formData.guest_passport_number,
 				guest_nationality: formData.guest_nationality,
 				adults: formData.adults,
 				children: formData.children,
@@ -280,6 +286,11 @@ export function ReservationEditDialog({
 				nights: formData.nights,
 				room_rate: formData.room_rate,
 				total_amount: formData.total_amount,
+				// guest paid = what the property is owed + the platform's fee
+				gross_amount:
+					(formData.total_amount || 0) + (Number(formData.platform_fee) || 0),
+				platform_fee: Number(formData.platform_fee) || 0,
+				bank_charges: Number(formData.bank_charges) || 0,
 				advance_amount: formData.advance_amount,
 				paid_amount: formData.paid_amount,
 				balance_amount: formData.balance_amount,
@@ -502,7 +513,7 @@ export function ReservationEditDialog({
 							) : (
 								<Link className="size-4 mr-2" />
 							)}
-							{guestLink ? "Regenerate Guest Link" : "Share Guest Link"}
+							{guestLink ? "Copy Guest Link" : "Create Guest Link"}
 						</Button>
 						{guestLink && (
 							<div className="flex items-center gap-2 flex-1 min-w-0">
@@ -527,6 +538,11 @@ export function ReservationEditDialog({
 								</Button>
 							</div>
 						)}
+						<p className="w-full text-xs text-muted-foreground">
+							{reservation?.guest_privacy_accepted_at
+								? `Guest submitted details and accepted the policy on ${new Date(reservation.guest_privacy_accepted_at).toLocaleString()}`
+								: "Send this link to the guest to fill in passport/ID details and accept the policy."}
+						</p>
 					</div>
 
 					<div className="grid grid-cols-2 gap-4">
@@ -572,6 +588,32 @@ export function ReservationEditDialog({
 										...formData,
 										guest_nationality: val,
 									})
+								}
+							/>
+						</div>
+					</div>
+
+					<div className="grid grid-cols-2 gap-4">
+						<div>
+							<Label>{t("reservations.form.guestPassportNumber")}</Label>
+							<Input
+								value={formData.guest_passport_number || ""}
+								placeholder={t("reservations.form.guestPassportNumberPlaceholder")}
+								onChange={(e) =>
+									setFormData({
+										...formData,
+										guest_passport_number: e.target.value,
+									})
+								}
+							/>
+						</div>
+						<div>
+							<Label>{t("reservations.form.guestIdNumber")}</Label>
+							<Input
+								value={formData.guest_id_number || ""}
+								placeholder={t("reservations.form.guestIdNumberPlaceholder")}
+								onChange={(e) =>
+									setFormData({ ...formData, guest_id_number: e.target.value })
 								}
 							/>
 						</div>
@@ -954,6 +996,73 @@ export function ReservationEditDialog({
 						</Select>
 					</div>
 				</div>
+
+				<div className="grid grid-cols-3 gap-4">
+					<div>
+						<Label>{t("reservations.form.guestPaid")}</Label>
+						<Input
+							type="number"
+							step="0.01"
+							min="0"
+							value={
+								(formData.total_amount || 0) +
+								(Number(formData.platform_fee) || 0)
+							}
+							onChange={(e) => {
+								const guestPaid = parseFloat(e.target.value) || 0;
+								const total = Math.max(
+									0,
+									guestPaid - (Number(formData.platform_fee) || 0),
+								);
+								setFormData({
+									...formData,
+									total_amount: total,
+									room_rate: total / (formData.nights || 1),
+								});
+							}}
+						/>
+					</div>
+					<div>
+						<Label>{t("reservations.form.platformFee")}</Label>
+						<Input
+							type="number"
+							step="0.01"
+							min="0"
+							value={Number(formData.platform_fee) || 0}
+							onChange={(e) => {
+								const fee = parseFloat(e.target.value) || 0;
+								const guestPaid =
+									(formData.total_amount || 0) +
+									(Number(formData.platform_fee) || 0);
+								const total = Math.max(0, guestPaid - fee);
+								setFormData({
+									...formData,
+									platform_fee: fee,
+									total_amount: total,
+									room_rate: total / (formData.nights || 1),
+								});
+							}}
+						/>
+					</div>
+					<div>
+						<Label>{t("reservations.form.bankCharges")}</Label>
+						<Input
+							type="number"
+							step="0.01"
+							min="0"
+							value={Number(formData.bank_charges) || 0}
+							onChange={(e) =>
+								setFormData({
+									...formData,
+									bank_charges: parseFloat(e.target.value) || 0,
+								})
+							}
+						/>
+					</div>
+				</div>
+				<p className="text-xs text-muted-foreground -mt-2">
+					{t("reservations.form.feesExplainer")}
+				</p>
 
 				<div className="bg-muted p-4 rounded-lg space-y-4">
 					<div className="grid grid-cols-3 gap-4">

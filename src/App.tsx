@@ -11,6 +11,7 @@ import { AuthRedirect } from "./components/auth/auth-redirect";
 import { AppLoadingWrapper } from "./components/common";
 import { ErrorBoundary } from "./components/error-boundary";
 import { Layout } from "./components/layout/layout";
+import { CommissionRoute } from "./components/routing/commission-route";
 import { PermissionRoute } from "./components/routing/permission-route";
 import { ProtectedRoute } from "./components/routing/protected-route";
 import { RouteErrorBoundaryWrapper } from "./components/routing/route-error-boundary";
@@ -25,6 +26,7 @@ import BillingError from "./pages/billing-error";
 import BillingSubscription from "./pages/billing-subscription";
 import BillingSuccess from "./pages/billing-success";
 import BookingChannelsIntegration from "./pages/booking-channels-integration";
+import CommissionManagement from "./pages/commission-management";
 import Calendar from "./pages/calendar";
 import Dashboard from "./pages/dashboard";
 import Design from "./pages/design";
@@ -291,6 +293,25 @@ const App = () => (
 													<PermissionRoute permission={["access_reports"]}>
 														<Reports />
 													</PermissionRoute>
+												}
+											/>
+										</Route>
+										<Route
+											path="/commission-management"
+											element={
+												<ProtectedRoute>
+													<Layout />
+												</ProtectedRoute>
+											}
+										>
+											<Route
+												index
+												element={
+													<CommissionRoute>
+														<RouteErrorBoundaryWrapper routeName="Commission Management">
+															<CommissionManagement />
+														</RouteErrorBoundaryWrapper>
+													</CommissionRoute>
 												}
 											/>
 										</Route>

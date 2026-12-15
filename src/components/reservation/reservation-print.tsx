@@ -141,16 +141,28 @@ export const useReservationPrint = () => {
 			</div>`
 				: "";
 
-		const totalRoom =
+		const propertyRoom =
 			reservation.convertedAmounts?.roomAmount ||
 			reservation.total_amount ||
 			reservation.room_rate * reservation.nights;
+		// Guests see what they paid. For platform bookings (Airbnb, Booking.com, ...)
+		// that includes the platform's fee, which the guest has already paid to the
+		// platform, so it is added to both the charge and the paid amount.
+		const platformFeeShown =
+			(Number(reservation.platform_fee) || 0) *
+			(reservation.convertedAmounts?.roomAmount && reservation.total_amount
+				? reservation.convertedAmounts.roomAmount / reservation.total_amount
+				: 1);
+		const totalRoom = propertyRoom + platformFeeShown;
+		const guestNightlyRate = reservation.nights
+			? totalRoom / reservation.nights
+			: Number(reservation.room_rate);
 		const expenses = reservation.convertedAmounts?.expensesAmount || 0;
 		const subtotal = totalRoom + expenses;
 		const paidAmount =
-			reservation.convertedAmounts?.paidAmount ||
-			reservation.paid_amount ||
-			0;
+			(reservation.convertedAmounts?.paidAmount ||
+				reservation.paid_amount ||
+				0) + platformFeeShown;
 		const balanceDue =
 			reservation.convertedAmounts?.balanceAmount ?? subtotal - paidAmount;
 		const currency =
@@ -234,7 +246,7 @@ export const useReservationPrint = () => {
 				</div>
 				<table style="width: 100%; border-collapse: collapse;">
 					<tr>
-						<td style="padding: 12px 16px; font-size: 13px; color: #374151; border-bottom: 1px solid #F3F4F6;">Room Charges (${reservation.nights} night${reservation.nights !== 1 ? "s" : ""} × ${currency} ${Number(reservation.room_rate).toLocaleString()})</td>
+						<td style="padding: 12px 16px; font-size: 13px; color: #374151; border-bottom: 1px solid #F3F4F6;">Room Charges (${reservation.nights} night${reservation.nights !== 1 ? "s" : ""} × ${currency} ${Number(guestNightlyRate).toLocaleString(undefined, { maximumFractionDigits: 2 })})</td>
 						<td style="padding: 12px 16px; font-size: 13px; color: #111827; font-weight: 600; text-align: right; border-bottom: 1px solid #F3F4F6;">${currency} ${Number(totalRoom).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
 					</tr>
 					${expenses > 0 ? `<tr>

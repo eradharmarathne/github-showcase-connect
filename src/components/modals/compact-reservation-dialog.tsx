@@ -81,6 +81,8 @@ interface ReservationFormData {
 	room_rate: number;
 	currency: Currency;
 	advance_amount: number;
+	platform_fee: number;
+	bank_charges: number;
 
 	// Additional
 	guide_id: string;
@@ -143,6 +145,8 @@ export function CompactReservationDialog({
 		room_rate: 0,
 		currency: "LKR",
 		advance_amount: 0,
+		platform_fee: 0,
+		bank_charges: 0,
 		guide_id: "",
 		agent_id: "",
 	});
@@ -163,7 +167,12 @@ export function CompactReservationDialog({
 		checkInDate && checkOutDate
 			? differenceInDays(checkOutDate, checkInDate)
 			: 0;
-	const totalAmount = formData.room_rate * nights;
+	// room_rate is what the guest pays per night. For platform bookings the platform
+	// keeps its fee, so the property is owed guest paid - platform fee.
+	const guestTotal = formData.room_rate * nights;
+	const isPlatformBooking = formData.booking_source !== "direct";
+	const platformFee = isPlatformBooking ? formData.platform_fee || 0 : 0;
+	const totalAmount = Math.max(0, guestTotal - platformFee);
 
 	// Load required data
 	useEffect(() => {
@@ -373,8 +382,11 @@ export function CompactReservationDialog({
 				check_in_date: formData.check_in_date,
 				check_out_date: formData.check_out_date,
 				nights,
-				room_rate: formData.room_rate,
+				room_rate: nights > 0 ? totalAmount / nights : formData.room_rate,
 				total_amount: totalAmount,
+				gross_amount: guestTotal,
+				platform_fee: platformFee,
+				bank_charges: formData.bank_charges || 0,
 				advance_amount: formData.advance_amount,
 				paid_amount: 0,
 				balance_amount: totalAmount,
@@ -502,6 +514,8 @@ export function CompactReservationDialog({
 			room_rate: 0,
 			currency: "LKR",
 			advance_amount: 0,
+			platform_fee: 0,
+			bank_charges: 0,
 			guide_id: "",
 			agent_id: "",
 		});
@@ -1004,6 +1018,47 @@ export function CompactReservationDialog({
 												)}
 											</div>
 
+											<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+												{isPlatformBooking && (
+													<div>
+														<Label>{t("reservations.form.platformFee")}</Label>
+														<Input
+															type="number"
+															min="0"
+															step="0.01"
+															value={formData.platform_fee}
+															onChange={(e) =>
+																handleFieldChange(
+																	"platform_fee",
+																	parseFloat(e.target.value) || 0,
+																)
+															}
+														/>
+														<p className="text-xs text-muted-foreground mt-1">
+															{t("reservations.form.platformFeeHint")}
+														</p>
+													</div>
+												)}
+												<div>
+													<Label>{t("reservations.form.bankCharges")}</Label>
+													<Input
+														type="number"
+														min="0"
+														step="0.01"
+														value={formData.bank_charges}
+														onChange={(e) =>
+															handleFieldChange(
+																"bank_charges",
+																parseFloat(e.target.value) || 0,
+															)
+														}
+													/>
+													<p className="text-xs text-muted-foreground mt-1">
+														{t("reservations.form.bankChargesHint")}
+													</p>
+												</div>
+											</div>
+
 											{nights > 0 && (
 												<div className="p-4 bg-muted rounded-lg">
 													<div className="flex justify-between items-center text-sm">
@@ -1020,6 +1075,22 @@ export function CompactReservationDialog({
 															{formData.currency} {formData.room_rate}
 														</span>
 													</div>
+													{platformFee > 0 && (
+														<>
+															<div className="flex justify-between items-center text-sm">
+																<span>{t("reservations.form.guestPaid")}:</span>
+																<span className="font-medium">
+																	{formData.currency} {guestTotal.toFixed(2)}
+																</span>
+															</div>
+															<div className="flex justify-between items-center text-sm">
+																<span>{t("reservations.form.platformFee")}:</span>
+																<span className="font-medium">
+																	- {formData.currency} {platformFee.toFixed(2)}
+																</span>
+															</div>
+														</>
+													)}
 													<div className="flex justify-between items-center font-semibold border-t pt-2 mt-2">
 														<span>
 															{t("reservations.viewDialog.totalAmount")}:

@@ -24,11 +24,18 @@ import {
 	CardTitle,
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useCommissionAccess } from "@/hooks/use-commission-access";
 
 export default function Reports() {
 	const { t } = useTranslation();
 	const [searchParams, setSearchParams] = useSearchParams();
-	const activeTab = searchParams.get("tab") || "comprehensive";
+	const { canViewCommission } = useCommissionAccess();
+	const requestedTab = searchParams.get("tab") || "comprehensive";
+	// Commission figures are limited to the owner and listed commission viewers
+	const activeTab =
+		requestedTab === "commission" && !canViewCommission
+			? "comprehensive"
+			: requestedTab;
 
 	return (
 		<div className="max-w-full pb-20 w-full mx-auto p-2 lg:p-6 space-y-4 animate-fade-in">
@@ -121,21 +128,25 @@ export default function Reports() {
 										{t("reports.tabs.mobile.accounts")}
 									</span>
 								</TabsTrigger>
-								<TabsTrigger
-									value="commission"
-									className="flex flex-col items-center gap-1 p-3 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
-								>
-									<Percent className="size-4" />
-									<span className="text-xs">
-										{t("reports.tabs.mobile.commission")}
-									</span>
-								</TabsTrigger>
+								{canViewCommission && (
+									<TabsTrigger
+										value="commission"
+										className="flex flex-col items-center gap-1 p-3 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+									>
+										<Percent className="size-4" />
+										<span className="text-xs">
+											{t("reports.tabs.mobile.commission")}
+										</span>
+									</TabsTrigger>
+								)}
 							</TabsList>
 						</div>
 
 						{/* Desktop Tab Navigation */}
 						<div className="hidden lg:block px-6 pb-4">
-							<TabsList className="grid w-full grid-cols-4 h-12">
+							<TabsList
+								className={`grid w-full h-12 ${canViewCommission ? "grid-cols-4" : "grid-cols-3"}`}
+							>
 								<TabsTrigger
 									value="comprehensive"
 									className="flex items-center gap-2 text-md"
@@ -154,12 +165,14 @@ export default function Reports() {
 								>
 									{t("reports.tabs.desktop.accountStatements")}
 								</TabsTrigger>
-								<TabsTrigger
-									value="commission"
-									className="flex items-center gap-2 text-md"
-								>
-									{t("reports.tabs.desktop.commissions")}
-								</TabsTrigger>
+								{canViewCommission && (
+									<TabsTrigger
+										value="commission"
+										className="flex items-center gap-2 text-md"
+									>
+										{t("reports.tabs.desktop.commissions")}
+									</TabsTrigger>
+								)}
 							</TabsList>
 						</div>
 
@@ -176,9 +189,11 @@ export default function Reports() {
 								<AccountsReports />
 							</TabsContent>
 
-							<TabsContent value="commission" className="mt-0">
-								<CommissionReports />
-							</TabsContent>
+							{canViewCommission && (
+								<TabsContent value="commission" className="mt-0">
+									<CommissionReports />
+								</TabsContent>
+							)}
 						</div>
 					</Tabs>
 				</CardContent>
