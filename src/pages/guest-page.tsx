@@ -23,6 +23,9 @@ import {
 	CardTitle,
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NationalityCombobox } from "@/components/ui/nationality-combobox";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -77,10 +80,38 @@ const STATUS_STYLES: Record<string, string> = {
 	cancelled: "bg-red-100 text-red-800 border-red-200",
 };
 
+// Guest pages are public: they read and write through token-checked RPCs only.
+const guestRpc = (fn: string, args: Record<string, unknown>) =>
+	(supabase as any).rpc(fn, args);
+
+interface GuestForm {
+	guest_nationality: string;
+	guest_passport_number: string;
+	guest_id_number: string;
+	guest_phone: string;
+	guest_email: string;
+	guest_address: string;
+	adults: string;
+	children: string;
+	arrival_time: string;
+}
+
+function formFromReservation(r: ReservationData): GuestForm {
+	return {
+		guest_nationality: r.guest_nationality ?? "",
+		guest_passport_number: r.guest_passport_number ?? "",
+		guest_id_number: r.guest_id_number ?? "",
+		guest_phone: r.guest_phone ?? "",
+		guest_email: r.guest_email ?? "",
+		guest_address: r.guest_address ?? "",
+		adults: String(r.adults ?? 1),
+		children: String(r.children ?? 0),
+		arrival_time: r.arrival_time ? r.arrival_time.slice(0, 5) : "",
+	};
+}
+
 function formatStatus(status: string): string {
-	return status
-		.replace(/_/g, " ")
-		.replace(/\b\w/g, (c) => c.toUpperCase());
+	return status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 export default function GuestPage() {
@@ -90,19 +121,25 @@ export default function GuestPage() {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const [privacyAccepted, setPrivacyAccepted] = useState(false);
-	const [acceptingPrivacy, setAcceptingPrivacy] = useState(false);
+	const [acceptChecked, setAcceptChecked] = useState(false);
+	const [submitting, setSubmitting] = useState(false);
+	const [form, setForm] = useState<GuestForm | null>(null);
 	const [idPhotos, setIdPhotos] = useState<IDPhoto[]>([]);
 
 	const handlePhotosChange = async (photos: IDPhoto[]) => {
 		setIdPhotos(photos);
 		if (!token) return;
-		try {
-			await supabase
-				.from("reservations")
-				.update({ guest_id_photos: photos as unknown as any })
-				.eq("guest_share_token", token);
-		} catch (err) {
-			console.error("Error persisting photos:", err);
+		const { error: photoError } = await guestRpc("set_guest_id_photos", {
+			p_token: token,
+			p_photos: photos,
+		});
+		if (photoError) {
+			console.error("Error persisting photos:", photoError);
+			toast({
+				title: "Could not save your ID photo",
+				description: photoError.message,
+				variant: "destructive",
+			});
 		}
 	};
 
@@ -115,54 +152,20 @@ export default function GuestPage() {
 
 		const fetchReservation = async () => {
 			try {
-				const { data, error: fetchError } = await supabase
-					.from("reservations")
-					.select(
-						`
-						id,
-						reservation_number,
-						guest_name,
-						guest_email,
-						guest_phone,
-						guest_nationality,
-						guest_passport_number,
-						guest_id_number,
-						guest_address,
-						booking_source,
-						adults,
-						children,
-						check_in_date,
-						check_out_date,
-						nights,
-						room_rate,
-						total_amount,
-						advance_amount,
-						paid_amount,
-						balance_amount,
-						currency,
-						status,
-						special_requests,
-						arrival_time,
-						guest_privacy_accepted_at,
-						guest_id_photos,
-						created_at,
-						rooms(room_number, room_type),
-						locations(name)
-					`,
-					)
-					.eq("guest_share_token", token)
-					.single();
+				const { data, error: fetchError } = await guestRpc(
+					"get_guest_reservation",
+					{ p_token: token },
+				);
 
 				if (fetchError || !data) {
-					setError(
-						"Booking not found. This link may be invalid or expired.",
-					);
+					setError("Booking not found. This link may be invalid or expired.");
 					return;
 				}
 
 				const resData = data as unknown as ReservationData;
 				setReservation(resData);
-				setPrivacyAccepted(!!data.guest_privacy_accepted_at);
+				setForm(formFromReservation(resData));
+				setPrivacyAccepted(!!resData.guest_privacy_accepted_at);
 
 				if (Array.isArray(resData.guest_id_photos)) {
 					setIdPhotos(
@@ -183,37 +186,53 @@ export default function GuestPage() {
 		fetchReservation();
 	}, [token]);
 
-	const handleAcceptPrivacy = async () => {
-		if (!reservation || !token) return;
-		setAcceptingPrivacy(true);
-		try {
-			const { error: updateError } = await supabase
-				.from("reservations")
-				.update({
-					guest_privacy_accepted_at: new Date().toISOString(),
-				})
-				.eq("guest_share_token", token);
-
-			if (updateError) throw updateError;
-
-			setPrivacyAccepted(true);
-			setReservation({
-				...reservation,
-				guest_privacy_accepted_at: new Date().toISOString(),
-			});
+	const handleSubmitDetails = async () => {
+		if (!reservation || !token || !form) return;
+		if (!acceptChecked && !privacyAccepted) {
 			toast({
-				title: "Privacy policy accepted",
-				description: "Thank you for accepting the privacy policy and booking guidelines.",
+				title: "Please accept the policy",
+				description:
+					"Tick the box to agree to the privacy policy and booking guidelines.",
+				variant: "destructive",
+			});
+			return;
+		}
+		if (!form.guest_passport_number.trim() && !form.guest_id_number.trim()) {
+			toast({
+				title: "Passport or ID number required",
+				description: "Please enter your passport number or national ID number.",
+				variant: "destructive",
+			});
+			return;
+		}
+		setSubmitting(true);
+		try {
+			const { data, error: submitError } = await guestRpc(
+				"submit_guest_details",
+				{
+					p_token: token,
+					p_details: { ...form, accept_privacy: true },
+				},
+			);
+			if (submitError) throw submitError;
+			const updated = data as ReservationData;
+			setReservation(updated);
+			setForm(formFromReservation(updated));
+			setPrivacyAccepted(true);
+			toast({
+				title: "Details saved",
+				description: "Thank you. Your details have been sent to the property.",
 			});
 		} catch (err: any) {
-			console.error("Error accepting privacy:", err);
+			console.error("Error saving guest details:", err);
 			toast({
 				title: "Error",
-				description: err.message || "Failed to save your acceptance. Please try again.",
+				description:
+					err.message || "Failed to save your details. Please try again.",
 				variant: "destructive",
 			});
 		} finally {
-			setAcceptingPrivacy(false);
+			setSubmitting(false);
 		}
 	};
 
@@ -266,7 +285,9 @@ export default function GuestPage() {
 			<div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-slate-100 p-4">
 				<Card className="max-w-md w-full">
 					<CardHeader className="text-center">
-						<CardTitle className="text-destructive">Booking Not Found</CardTitle>
+						<CardTitle className="text-destructive">
+							Booking Not Found
+						</CardTitle>
 						<CardDescription>{error}</CardDescription>
 					</CardHeader>
 				</Card>
@@ -274,7 +295,8 @@ export default function GuestPage() {
 		);
 	}
 
-	const balance = (reservation.total_amount || 0) - (reservation.paid_amount || 0);
+	const balance =
+		(reservation.total_amount || 0) - (reservation.paid_amount || 0);
 
 	return (
 		<div className="min-h-screen bg-gradient-to-br from-blue-50 to-slate-100 py-8 px-4">
@@ -321,7 +343,8 @@ export default function GuestPage() {
 								<div>
 									<p className="text-sm text-muted-foreground">Guests</p>
 									<p className="font-medium">
-										{reservation.adults} Adult{reservation.adults !== 1 ? "s" : ""}
+										{reservation.adults} Adult
+										{reservation.adults !== 1 ? "s" : ""}
 										{reservation.children > 0 &&
 											`, ${reservation.children} Child${reservation.children !== 1 ? "ren" : ""}`}
 									</p>
@@ -332,7 +355,10 @@ export default function GuestPage() {
 								<div>
 									<p className="text-sm text-muted-foreground">Check-in</p>
 									<p className="font-medium">
-										{format(new Date(reservation.check_in_date), "EEE, MMM d, yyyy")}
+										{format(
+											new Date(reservation.check_in_date),
+											"EEE, MMM d, yyyy",
+										)}
 									</p>
 								</div>
 							</div>
@@ -341,7 +367,10 @@ export default function GuestPage() {
 								<div>
 									<p className="text-sm text-muted-foreground">Check-out</p>
 									<p className="font-medium">
-										{format(new Date(reservation.check_out_date), "EEE, MMM d, yyyy")}
+										{format(
+											new Date(reservation.check_out_date),
+											"EEE, MMM d, yyyy",
+										)}
 									</p>
 								</div>
 							</div>
@@ -362,7 +391,8 @@ export default function GuestPage() {
 								<div>
 									<p className="text-sm text-muted-foreground">Duration</p>
 									<p className="font-medium">
-										{reservation.nights} Night{reservation.nights !== 1 ? "s" : ""}
+										{reservation.nights} Night
+										{reservation.nights !== 1 ? "s" : ""}
 									</p>
 								</div>
 							</div>
@@ -412,6 +442,126 @@ export default function GuestPage() {
 					</CardContent>
 				</Card>
 
+				{/* Guest details (passport / ID) */}
+				{form && (
+					<Card>
+						<CardHeader>
+							<CardTitle className="text-lg flex items-center gap-2">
+								<User className="size-5" />
+								Your Details
+							</CardTitle>
+							<CardDescription>
+								Please fill in your passport or ID details before arrival.
+							</CardDescription>
+						</CardHeader>
+						<CardContent className="space-y-4">
+							<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+								<div className="space-y-1.5">
+									<Label>Country / Nationality</Label>
+									<NationalityCombobox
+										value={form.guest_nationality}
+										onValueChange={(val) =>
+											setForm({ ...form, guest_nationality: val })
+										}
+									/>
+								</div>
+								<div className="space-y-1.5">
+									<Label htmlFor="g-passport">Passport number</Label>
+									<Input
+										id="g-passport"
+										value={form.guest_passport_number}
+										onChange={(e) =>
+											setForm({
+												...form,
+												guest_passport_number: e.target.value,
+											})
+										}
+									/>
+								</div>
+								<div className="space-y-1.5">
+									<Label htmlFor="g-id">
+										National ID number (if no passport)
+									</Label>
+									<Input
+										id="g-id"
+										value={form.guest_id_number}
+										onChange={(e) =>
+											setForm({ ...form, guest_id_number: e.target.value })
+										}
+									/>
+								</div>
+								<div className="space-y-1.5">
+									<Label htmlFor="g-phone">Phone (WhatsApp)</Label>
+									<Input
+										id="g-phone"
+										type="tel"
+										value={form.guest_phone}
+										onChange={(e) =>
+											setForm({ ...form, guest_phone: e.target.value })
+										}
+									/>
+								</div>
+								<div className="space-y-1.5">
+									<Label htmlFor="g-email">Email</Label>
+									<Input
+										id="g-email"
+										type="email"
+										value={form.guest_email}
+										onChange={(e) =>
+											setForm({ ...form, guest_email: e.target.value })
+										}
+									/>
+								</div>
+								<div className="space-y-1.5">
+									<Label htmlFor="g-arrival">Expected arrival time</Label>
+									<Input
+										id="g-arrival"
+										type="time"
+										value={form.arrival_time}
+										onChange={(e) =>
+											setForm({ ...form, arrival_time: e.target.value })
+										}
+									/>
+								</div>
+								<div className="space-y-1.5">
+									<Label htmlFor="g-adults">Adults</Label>
+									<Input
+										id="g-adults"
+										type="number"
+										min={1}
+										value={form.adults}
+										onChange={(e) =>
+											setForm({ ...form, adults: e.target.value })
+										}
+									/>
+								</div>
+								<div className="space-y-1.5">
+									<Label htmlFor="g-children">Children</Label>
+									<Input
+										id="g-children"
+										type="number"
+										min={0}
+										value={form.children}
+										onChange={(e) =>
+											setForm({ ...form, children: e.target.value })
+										}
+									/>
+								</div>
+							</div>
+							<div className="space-y-1.5">
+								<Label htmlFor="g-address">Home address</Label>
+								<Input
+									id="g-address"
+									value={form.guest_address}
+									onChange={(e) =>
+										setForm({ ...form, guest_address: e.target.value })
+									}
+								/>
+							</div>
+						</CardContent>
+					</Card>
+				)}
+
 				{/* ID Photo Upload */}
 				<IDPhotoUpload
 					photos={idPhotos}
@@ -431,33 +581,32 @@ export default function GuestPage() {
 					</CardHeader>
 					<CardContent className="space-y-4">
 						<div className="text-sm text-muted-foreground space-y-3 bg-muted/50 p-4 rounded-lg">
-							<p>
-								By accepting below, you agree to the following terms:
-							</p>
+							<p>By accepting below, you agree to the following terms:</p>
 							<ul className="list-disc pl-5 space-y-1.5">
 								<li>
-									Your personal information will be used solely for the purpose of
-									managing your reservation and providing hospitality services.
+									Your personal information will be used solely for the purpose
+									of managing your reservation and providing hospitality
+									services.
 								</li>
 								<li>
 									ID documents uploaded will be securely stored and used for
 									verification purposes in compliance with local regulations.
 								</li>
 								<li>
-									Check-in time is from 2:00 PM and check-out time is by 12:00 PM
-									unless otherwise arranged.
+									Check-in time is from 2:00 PM and check-out time is by 12:00
+									PM unless otherwise arranged.
 								</li>
 								<li>
-									Cancellation must be made at least 48 hours before the check-in
-									date to avoid charges.
+									Cancellation must be made at least 48 hours before the
+									check-in date to avoid charges.
 								</li>
 								<li>
-									The property is not responsible for valuables left unattended. A
-									safe is available at the front desk.
+									The property is not responsible for valuables left unattended.
+									A safe is available at the front desk.
 								</li>
 								<li>
-									Guests are expected to maintain reasonable noise levels and respect
-									other guests and staff.
+									Guests are expected to maintain reasonable noise levels and
+									respect other guests and staff.
 								</li>
 							</ul>
 						</div>
@@ -476,30 +625,36 @@ export default function GuestPage() {
 								</span>
 							</div>
 						) : (
-							<div className="space-y-3">
-								<div className="flex items-start gap-3">
-									<Checkbox
-										id="privacy-accept"
-										checked={false}
-										onCheckedChange={() => handleAcceptPrivacy()}
-										disabled={acceptingPrivacy}
-									/>
-									<label
-										htmlFor="privacy-accept"
-										className="text-sm leading-relaxed cursor-pointer"
-									>
-										I have read and agree to the privacy policy and booking
-										guidelines above.
-									</label>
-								</div>
-								{acceptingPrivacy && (
-									<div className="flex items-center gap-2 text-sm text-muted-foreground">
-										<Loader2 className="size-4 animate-spin" />
-										Saving...
-									</div>
-								)}
+							<div className="flex items-start gap-3">
+								<Checkbox
+									id="privacy-accept"
+									checked={acceptChecked}
+									onCheckedChange={(v) => setAcceptChecked(v === true)}
+								/>
+								<label
+									htmlFor="privacy-accept"
+									className="text-sm leading-relaxed cursor-pointer"
+								>
+									I have read and agree to the privacy policy and booking
+									guidelines above.
+								</label>
 							</div>
 						)}
+						<Button
+							className="w-full"
+							size="lg"
+							onClick={handleSubmitDetails}
+							disabled={submitting || (!acceptChecked && !privacyAccepted)}
+						>
+							{submitting ? (
+								<Loader2 className="size-5 mr-2 animate-spin" />
+							) : (
+								<CheckCircle2 className="size-5 mr-2" />
+							)}
+							{privacyAccepted
+								? "Update My Details"
+								: "Agree & Submit My Details"}
+						</Button>
 					</CardContent>
 				</Card>
 
@@ -520,8 +675,7 @@ export default function GuestPage() {
 				{/* Footer */}
 				<div className="text-center text-xs text-muted-foreground pb-4">
 					<p>
-						Powered by{" "}
-						<span className="font-medium">CheckingCheckout</span>
+						Powered by <span className="font-medium">CheckingCheckout</span>
 					</p>
 				</div>
 			</div>

@@ -15,6 +15,8 @@ export type ReservationWithJoins = {
 	guest_address?: string | null;
 	guest_id_number?: string | null;
 	guest_passport_number?: string | null;
+	guest_share_token?: string | null;
+	guest_privacy_accepted_at?: string | null;
 	guest_nationality?: string | null;
 	guest_id_photos?: any;
 	adults: number;
@@ -174,6 +176,8 @@ export function useReservationsData() {
 					guest_passport_number: booking.guest_passport_number,
 					guest_nationality: booking.guest_nationality,
 					guest_id_photos: booking.guest_id_photos,
+					guest_share_token: booking.guest_share_token,
+					guest_privacy_accepted_at: booking.guest_privacy_accepted_at,
 					adults: booking.adults || 0,
 					children: booking.children || 0,
 					check_in_date: checkInDate,

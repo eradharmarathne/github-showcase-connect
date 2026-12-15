@@ -48,7 +48,9 @@ interface Reservation {
 	guest_phone?: string;
 	guest_address?: string;
 	guest_id_number?: string;
+	guest_passport_number?: string | null;
 	guest_nationality?: string;
+	guest_privacy_accepted_at?: string | null;
 	adults: number;
 	children: number;
 	check_in_date: string;
@@ -272,6 +274,7 @@ export function ReservationEditDialog({
 				guest_phone: formData.guest_phone,
 				guest_address: formData.guest_address,
 				guest_id_number: formData.guest_id_number,
+				guest_passport_number: formData.guest_passport_number,
 				guest_nationality: formData.guest_nationality,
 				adults: formData.adults,
 				children: formData.children,
@@ -502,7 +505,7 @@ export function ReservationEditDialog({
 							) : (
 								<Link className="size-4 mr-2" />
 							)}
-							{guestLink ? "Regenerate Guest Link" : "Share Guest Link"}
+							{guestLink ? "Copy Guest Link" : "Create Guest Link"}
 						</Button>
 						{guestLink && (
 							<div className="flex items-center gap-2 flex-1 min-w-0">
@@ -527,6 +530,11 @@ export function ReservationEditDialog({
 								</Button>
 							</div>
 						)}
+						<p className="w-full text-xs text-muted-foreground">
+							{reservation?.guest_privacy_accepted_at
+								? `Guest submitted details and accepted the policy on ${new Date(reservation.guest_privacy_accepted_at).toLocaleString()}`
+								: "Send this link to the guest to fill in passport/ID details and accept the policy."}
+						</p>
 					</div>
 
 					<div className="grid grid-cols-2 gap-4">
@@ -572,6 +580,32 @@ export function ReservationEditDialog({
 										...formData,
 										guest_nationality: val,
 									})
+								}
+							/>
+						</div>
+					</div>
+
+					<div className="grid grid-cols-2 gap-4">
+						<div>
+							<Label>{t("reservations.form.guestPassportNumber")}</Label>
+							<Input
+								value={formData.guest_passport_number || ""}
+								placeholder={t("reservations.form.guestPassportNumberPlaceholder")}
+								onChange={(e) =>
+									setFormData({
+										...formData,
+										guest_passport_number: e.target.value,
+									})
+								}
+							/>
+						</div>
+						<div>
+							<Label>{t("reservations.form.guestIdNumber")}</Label>
+							<Input
+								value={formData.guest_id_number || ""}
+								placeholder={t("reservations.form.guestIdNumberPlaceholder")}
+								onChange={(e) =>
+									setFormData({ ...formData, guest_id_number: e.target.value })
 								}
 							/>
 						</div>
