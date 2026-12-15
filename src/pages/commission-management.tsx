@@ -91,7 +91,13 @@ interface Payout {
 	note: string | null;
 }
 
-type RowState = "upcoming" | "unpaid" | "paid" | "underpaid" | "overpaid";
+type RowState =
+	| "upcoming"
+	| "pending"
+	| "unpaid"
+	| "paid"
+	| "underpaid"
+	| "overpaid";
 
 interface Totals {
 	count: number;
@@ -109,9 +115,14 @@ const todayIso = new Date().toISOString().slice(0, 10);
 const isUpcoming = (row: CommissionRow) =>
 	row.status === "tentative" || row.check_in_date > todayIso;
 
-const rowState = (row: CommissionRow): RowState => {
-	if (row.paid_commission === null)
-		return isUpcoming(row) ? "upcoming" : "unpaid";
+// lastSettled: latest check-in that has been paid. Stays after it belong to the
+// next settlement, so they are not counted as late.
+const rowState = (row: CommissionRow, lastSettled: string | null): RowState => {
+	if (row.paid_commission === null) {
+		if (isUpcoming(row)) return "upcoming";
+		if (lastSettled && row.check_in_date > lastSettled) return "pending";
+		return "unpaid";
+	}
 	const diff = Number(row.commission) - Number(row.paid_commission);
 	if (Math.abs(diff) < 0.05) return "paid";
 	return diff > 0 ? "underpaid" : "overpaid";
@@ -148,6 +159,7 @@ const STATE_STYLE: Record<RowState, string> = {
 	underpaid: "bg-amber-100 text-amber-800 hover:bg-amber-100",
 	overpaid: "bg-sky-100 text-sky-800 hover:bg-sky-100",
 	upcoming: "bg-muted text-muted-foreground hover:bg-muted",
+	pending: "bg-violet-100 text-violet-800 hover:bg-violet-100",
 };
 
 const today = new Date();
@@ -257,17 +269,34 @@ export default function CommissionManagement() {
 			maximumFractionDigits: 2,
 		}).format(value);
 
+	const lastSettled = useMemo(
+		() =>
+			rows
+				.filter((r) => r.paid_commission !== null)
+				.reduce<string | null>(
+					(max, r) =>
+						max === null || r.check_in_date > max ? r.check_in_date : max,
+					null,
+				),
+		[rows],
+	);
+
 	const summary = useMemo(() => {
 		let due = emptyTotals();
 		let upcoming = emptyTotals();
+		let pending = emptyTotals();
 		let unpaid = emptyTotals();
 		const byPlatform = new Map<string, Totals & { rate: number }>();
 		const byMonth = new Map<string, Totals>();
 
 		for (const row of rows) {
-			const state = rowState(row);
+			const state = rowState(row, lastSettled);
 			if (state === "upcoming") {
 				upcoming = addTotals(upcoming, row);
+				continue;
+			}
+			if (state === "pending") {
+				pending = addTotals(pending, row);
 				continue;
 			}
 			due = addTotals(due, row);
@@ -284,8 +313,8 @@ export default function CommissionManagement() {
 			byMonth.set(month, addTotals(byMonth.get(month) || emptyTotals(), row));
 		}
 
-		return { due, upcoming, unpaid, byPlatform, byMonth };
-	}, [rows]);
+		return { due, upcoming, pending, unpaid, byPlatform, byMonth };
+	}, [rows, lastSettled]);
 
 	const outstanding = summary.due.commission - summary.due.paid;
 	const selectedRows = rows.filter((r) => selected.has(r.reservation_id));
@@ -327,7 +356,7 @@ export default function CommissionManagement() {
 		});
 
 	const stateLabel = (row: CommissionRow) => {
-		const state = rowState(row);
+		const state = rowState(row, lastSettled);
 		const diff = Number(row.commission) - Number(row.paid_commission || 0);
 		if (state === "underpaid")
 			return `${t("commissionManagement.state.underpaid")} ${format(diff)}`;
@@ -457,16 +486,18 @@ export default function CommissionManagement() {
 						<Card>
 							<CardHeader className="pb-2">
 								<CardDescription>
-									{t("commissionManagement.upcoming")}
+									{t("commissionManagement.nextSettlement")}
 								</CardDescription>
-								<CardTitle className="text-xl lg:text-2xl tabular-nums text-muted-foreground">
-									{currency} {format(summary.upcoming.commission)}
+								<CardTitle className="text-xl lg:text-2xl tabular-nums text-violet-700">
+									{currency} {format(summary.pending.commission)}
 								</CardTitle>
 							</CardHeader>
 							<CardContent className="text-xs text-muted-foreground">
-								{t("commissionManagement.upcomingHint", {
-									count: summary.upcoming.count,
-									amount: `${currency} ${format(summary.upcoming.gross)}`,
+								{t("commissionManagement.nextSettlementHint", {
+									count: summary.pending.count,
+									date: lastSettled || "—",
+									upcomingCount: summary.upcoming.count,
+									upcoming: `${currency} ${format(summary.upcoming.commission)}`,
 								})}
 							</CardContent>
 						</Card>
@@ -567,7 +598,7 @@ export default function CommissionManagement() {
 											</TableHeader>
 											<TableBody>
 												{rows.map((r) => {
-													const state = rowState(r);
+													const state = rowState(r, lastSettled);
 													return (
 														<TableRow
 															key={r.reservation_id}
@@ -579,6 +610,7 @@ export default function CommissionManagement() {
 														>
 															<TableCell>
 																{(state === "unpaid" ||
+																	state === "pending" ||
 																	state === "upcoming") && (
 																	<Checkbox
 																		checked={selected.has(r.reservation_id)}

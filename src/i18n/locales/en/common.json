@@ -1548,9 +1548,9 @@
     "upcomingBadge": "Upcoming",
     "commissionDue": "Commission due",
     "paidToDate": "Paid to date",
-    "outstanding": "Still owed",
+    "outstanding": "Still owed (settled period)",
     "paymentsCount": "{{count}} payments recorded",
-    "unpaidCount": "{{count}} bookings not paid yet ({{amount}}); the rest is differences on paid bookings",
+    "unpaidCount": "{{count}} bookings missed in settlements ({{amount}}); the rest is differences on paid bookings",
     "howTitle": "How the commission is calculated",
     "formula": "Commission = (Guest paid − Platform fee − Bank charges) × Rate",
     "howGross": "Guest paid: the full amount the guest paid (Airbnb gross earnings, or the direct price).",
@@ -1571,7 +1571,8 @@
       "unpaid": "Not paid",
       "underpaid": "Underpaid",
       "overpaid": "Overpaid",
-      "upcoming": "Upcoming"
+      "upcoming": "Upcoming",
+      "pending": "Next settlement"
     },
     "recordPayment": "Record commission payment",
     "recordPaymentHint": "{{count}} bookings, {{amount}} in total. They will be marked as paid.",
@@ -1586,6 +1587,8 @@
     "noPayments": "No payments recorded yet",
     "deletePayment": "Delete payment",
     "deletePaymentHint": "Delete the payment of {{amount}} on {{date}}? Its bookings will show as not paid again.",
-    "delete": "Delete"
+    "delete": "Delete",
+    "nextSettlement": "Next settlement",
+    "nextSettlementHint": "{{count}} stays after the last settled booking ({{date}}). Upcoming bookings: {{upcomingCount}}, about {{upcoming}}."
   }
 }

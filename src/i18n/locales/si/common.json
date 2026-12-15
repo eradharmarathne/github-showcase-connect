@@ -1548,9 +1548,9 @@
     "upcomingBadge": "ඉදිරි",
     "commissionDue": "ලැබිය යුතු කොමිස්",
     "paidToDate": "දැනට ලැබුණු",
-    "outstanding": "තවම ලැබිය යුතු",
+    "outstanding": "තවම ලැබිය යුතු (ගෙවූ කාලය)",
     "paymentsCount": "ගෙවීම් {{count}}ක් සටහන් කර ඇත",
-    "unpaidCount": "තවම නොගෙවූ වෙන්කිරීම් {{count}} ({{amount}}); ඉතිරිය ගෙවූ වෙන්කිරීම් වල වෙනස්කම්",
+    "unpaidCount": "ගෙවීම් වලින් මඟ හැරුණු වෙන්කිරීම් {{count}} ({{amount}}); ඉතිරිය ගෙවූ වෙන්කිරීම් වල වෙනස්කම්",
     "howTitle": "කොමිස් ගණනය කරන ආකාරය",
     "formula": "කොමිස් = (අමුත්තා ගෙවූ මුදල − Platform ගාස්තුව − බැංකු ගාස්තු) × ප්‍රතිශතය",
     "howGross": "අමුත්තා ගෙවූ මුදල: අමුත්තා ගෙවූ සම්පූර්ණ මුදල (Airbnb gross earnings, හෝ direct මිල).",
@@ -1571,7 +1571,8 @@
       "unpaid": "නොගෙවූ",
       "underpaid": "අඩුවෙන් ගෙවූ",
       "overpaid": "වැඩියෙන් ගෙවූ",
-      "upcoming": "ඉදිරි"
+      "upcoming": "ඉදිරි",
+      "pending": "ඊළඟ ගෙවීමට"
     },
     "recordPayment": "කොමිස් ගෙවීමක් සටහන් කරන්න",
     "recordPaymentHint": "වෙන්කිරීම් {{count}}, මුළු {{amount}}. ඒවා ගෙවූ ලෙස සලකුණු වේ.",
@@ -1586,6 +1587,8 @@
     "noPayments": "තවම ගෙවීම් සටහන් කර නැත",
     "deletePayment": "ගෙවීම මකන්න",
     "deletePaymentHint": "{{date}} දින {{amount}} ගෙවීම මකන්නද? එහි වෙන්කිරීම් නැවත නොගෙවූ ලෙස පෙන්වයි.",
-    "delete": "මකන්න"
+    "delete": "මකන්න",
+    "nextSettlement": "ඊළඟ ගෙවීම",
+    "nextSettlementHint": "අවසන් ගෙවූ වෙන්කිරීමට ({{date}}) පසු නවාතැන් {{count}}. ඉදිරි වෙන්කිරීම් {{upcomingCount}}, ආසන්න වශයෙන් {{upcoming}}."
   }
 }
