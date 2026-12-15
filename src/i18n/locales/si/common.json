@@ -168,7 +168,8 @@
     "newPayment": "නව ගෙවීම",
     "addExpense": "වියදම එකතු කරන්න",
     "verifyPhone": "දුරකථනය සත්‍යාපනය කරන්න",
-    "reviews": "සමාලෝචන"
+    "reviews": "සමාලෝචන",
+    "commissionManagement": "කොමිස් කළමනාකරණය"
   },
   "breadcrumb": {
     "home": "Home"
@@ -200,7 +201,8 @@
     "roomManagement": "කාමර කළමනාකරණය",
     "bookingChannels": "වෙන්කරණ නාලිකා",
     "reservationDetails": "වෙන්කරණ විස්තර",
-    "hotelManagement": "හෝටල් කළමනාකරණය"
+    "hotelManagement": "හෝටල් කළමනාකරණය",
+    "commissionManagement": "කොමිස් කළමනාකරණය"
   },
   "reservations": {
     "title": "වෙන්කරණය",
@@ -1514,5 +1516,29 @@
       "convertToReservation": "වෙන්කිරීමට පරිවර්තනය කරන්න",
       "convertedToReservation": "✓ වෙන්කිරීමට පරිවර්තනය කරන ලදී"
     }
+  },
+  "commissionManagement": {
+    "title": "කොමිස් කළමනාකරණය",
+    "subtitle": "{{location}} සඳහා එක් එක් වෙන්කිරීමේ කළමනාකරණ කොමිස්. ආදායම × වේදිකාවේ කොමිස් ප්‍රතිශතය.",
+    "from": "සිට",
+    "to": "දක්වා",
+    "earnings": "ආදායම",
+    "commission": "කොමිස්",
+    "upcoming": "ඉදිරි කොමිස්",
+    "bookingsCount": "නිම වූ වෙන්කිරීම් {{count}}",
+    "completedOnly": "තෝරාගත් කාලයේ නිම වූ නවාතැන්",
+    "upcomingHint": "ඉදිරි වෙන්කිරීම් {{count}}, වටිනාකම {{amount}} (අනාවැකිය)",
+    "byMonth": "මාසය අනුව",
+    "byPlatform": "වේදිකාව අනුව",
+    "byBooking": "වෙන්කිරීම අනුව",
+    "month": "මාසය",
+    "bookings": "වෙන්කිරීම්",
+    "total": "එකතුව",
+    "platform": "වේදිකාව",
+    "rate": "ප්‍රතිශතය",
+    "guest": "අමුත්තා",
+    "dates": "දින",
+    "nights": "රාත්‍රී {{count}}",
+    "upcomingBadge": "ඉදිරි"
   }
 }

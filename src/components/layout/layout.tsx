@@ -87,6 +87,8 @@ export function Layout() {
 			}
 			case "/financial-reports":
 				return t("pageTitle.financialReports");
+			case "/commission-management":
+				return t("pageTitle.commissionManagement");
 			case "/users":
 				return t("pageTitle.users");
 			case "/settings":

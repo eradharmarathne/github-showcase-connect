@@ -168,7 +168,8 @@
     "newPayment": "New Payment",
     "addExpense": "Add Expense",
     "verifyPhone": "Verify Phone",
-    "reviews": "Reviews"
+    "reviews": "Reviews",
+    "commissionManagement": "Commission Management"
   },
   "breadcrumb": {
     "home": "Home"
@@ -200,7 +201,8 @@
     "roomManagement": "Room Management",
     "bookingChannels": "Booking Channels",
     "reservationDetails": "Reservation Details",
-    "hotelManagement": "Hotel Management"
+    "hotelManagement": "Hotel Management",
+    "commissionManagement": "Commission Management"
   },
   "reservations": {
     "title": "Reservations",
@@ -1514,5 +1516,29 @@
       "convertToReservation": "Convert to Reservation",
       "convertedToReservation": "✓ Converted to Reservation"
     }
+  },
+  "commissionManagement": {
+    "title": "Commission Management",
+    "subtitle": "Management commission per booking for {{location}}. Earnings × the platform's commission rate.",
+    "from": "From",
+    "to": "To",
+    "earnings": "Earnings",
+    "commission": "Commission",
+    "upcoming": "Upcoming commission",
+    "bookingsCount": "{{count}} completed bookings",
+    "completedOnly": "Completed stays in the selected period",
+    "upcomingHint": "{{count}} upcoming bookings worth {{amount}} (forecast)",
+    "byMonth": "By month",
+    "byPlatform": "By platform",
+    "byBooking": "By booking",
+    "month": "Month",
+    "bookings": "Bookings",
+    "total": "Total",
+    "platform": "Platform",
+    "rate": "Rate",
+    "guest": "Guest",
+    "dates": "Dates",
+    "nights": "{{count}} nights",
+    "upcomingBadge": "Upcoming"
   }
 }

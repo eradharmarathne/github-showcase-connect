@@ -6,6 +6,7 @@ import {
 	CreditCard,
 	Home,
 	MinusCircle,
+	Percent,
 	Phone,
 	Wifi,
 } from "lucide-react";
@@ -20,6 +21,7 @@ import {
 	SidebarHeader,
 	SidebarRail,
 } from "@/components/ui/sidebar";
+import { useCommissionAccess } from "@/hooks/use-commission-access";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useProfile } from "@/hooks/use-profile";
 import { NavMain } from "../layout/nav-main";
@@ -28,6 +30,7 @@ import { NavProjects } from "../layout/nav-projects";
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
 	const { profile } = useProfile();
 	const { hasAnyPermission, loading } = usePermissions();
+	const { canViewCommission } = useCommissionAccess();
 	const location = useLocation();
 	const { t } = useTranslation();
 
@@ -102,6 +105,16 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
 				url: "/reports?tab=comprehensive",
 				icon: BarChart3,
 				isActive: location.pathname === "/reports",
+			});
+		}
+
+		// Commission: tenant owner and listed viewers only (checked on the server)
+		if (canViewCommission) {
+			items.push({
+				title: t("navigation.commissionManagement"),
+				url: "/commission-management",
+				icon: Percent,
+				isActive: location.pathname === "/commission-management",
 			});
 		}
 
