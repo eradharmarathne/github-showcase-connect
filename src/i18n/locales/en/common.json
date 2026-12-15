@@ -169,7 +169,7 @@
     "addExpense": "Add Expense",
     "verifyPhone": "Verify Phone",
     "reviews": "Reviews",
-    "commissionManagement": "Commission Management"
+    "commissionManagement": "AirTravels Report"
   },
   "breadcrumb": {
     "home": "Home"
@@ -202,7 +202,7 @@
     "bookingChannels": "Booking Channels",
     "reservationDetails": "Reservation Details",
     "hotelManagement": "Hotel Management",
-    "commissionManagement": "Commission Management"
+    "commissionManagement": "AirTravels Report"
   },
   "reservations": {
     "title": "Reservations",
@@ -368,7 +368,13 @@
       "selectGuide": "Select guide",
       "selectAgent": "Select agent",
       "specialRequests": "Special Requests",
-      "advanceAmount": "Advance Amount"
+      "advanceAmount": "Advance Amount",
+      "guestPaid": "Guest paid (total)",
+      "platformFee": "Platform fee",
+      "platformFeeHint": "What Airbnb / Booking.com keeps. Room rate above is what the guest pays per night.",
+      "bankCharges": "Bank / card charges",
+      "bankChargesHint": "Charges deducted when the money is received (e.g. 3% card fee, transfer fee).",
+      "feesExplainer": "Total amount = guest paid − platform fee. The guest's printout shows what the guest paid."
     },
     "viewDialog": {
       "guestInformation": "Guest Information",
@@ -1518,8 +1524,8 @@
     }
   },
   "commissionManagement": {
-    "title": "Commission Management",
-    "subtitle": "Management commission per booking for {{location}}. Earnings × the platform's commission rate.",
+    "title": "AirTravels Report",
+    "subtitle": "Management commission for {{location}}: what is due, what has been paid and what is still owed.",
     "from": "From",
     "to": "To",
     "earnings": "Earnings",
@@ -1539,6 +1545,47 @@
     "guest": "Guest",
     "dates": "Dates",
     "nights": "{{count}} nights",
-    "upcomingBadge": "Upcoming"
+    "upcomingBadge": "Upcoming",
+    "commissionDue": "Commission due",
+    "paidToDate": "Paid to date",
+    "outstanding": "Still owed",
+    "paymentsCount": "{{count}} payments recorded",
+    "unpaidCount": "{{count}} bookings not paid yet ({{amount}}); the rest is differences on paid bookings",
+    "howTitle": "How the commission is calculated",
+    "formula": "Commission = (Guest paid − Platform fee − Bank charges) × Rate",
+    "howGross": "Guest paid: the full amount the guest paid (Airbnb gross earnings, or the direct price).",
+    "howFee": "Platform fee: what Airbnb, Booking.com or another platform keeps.",
+    "howBank": "Bank charges: transfer, conversion or card charges (for example 3% on card payments).",
+    "gross": "Guest paid",
+    "platformFee": "Platform fee",
+    "bankCharges": "Bank charges",
+    "net": "Net",
+    "status": "Status",
+    "paid": "Paid",
+    "balance": "Balance",
+    "payments": "Payments",
+    "markPaid": "Mark as paid ({{count}})",
+    "select": "Select booking",
+    "state": {
+      "paid": "Paid",
+      "unpaid": "Not paid",
+      "underpaid": "Underpaid",
+      "overpaid": "Overpaid",
+      "upcoming": "Upcoming"
+    },
+    "recordPayment": "Record commission payment",
+    "recordPaymentHint": "{{count}} bookings, {{amount}} in total. They will be marked as paid.",
+    "paidOn": "Paid on",
+    "method": "Method",
+    "reference": "Reference",
+    "note": "Note",
+    "amount": "Amount",
+    "save": "Save payment",
+    "paymentRecorded": "Payment recorded",
+    "paymentDeleted": "Payment deleted",
+    "noPayments": "No payments recorded yet",
+    "deletePayment": "Delete payment",
+    "deletePaymentHint": "Delete the payment of {{amount}} on {{date}}? Its bookings will show as not paid again.",
+    "delete": "Delete"
   }
 }

@@ -169,7 +169,7 @@
     "addExpense": "වියදම එකතු කරන්න",
     "verifyPhone": "දුරකථනය සත්‍යාපනය කරන්න",
     "reviews": "සමාලෝචන",
-    "commissionManagement": "කොමිස් කළමනාකරණය"
+    "commissionManagement": "AirTravels වාර්තාව"
   },
   "breadcrumb": {
     "home": "Home"
@@ -202,7 +202,7 @@
     "bookingChannels": "වෙන්කරණ නාලිකා",
     "reservationDetails": "වෙන්කරණ විස්තර",
     "hotelManagement": "හෝටල් කළමනාකරණය",
-    "commissionManagement": "කොමිස් කළමනාකරණය"
+    "commissionManagement": "AirTravels වාර්තාව"
   },
   "reservations": {
     "title": "වෙන්කරණය",
@@ -368,7 +368,13 @@
       "selectGuide": "මාර්ගෝපදේශක තෝරන්න",
       "selectAgent": "නියෝජිතයා තෝරන්න",
       "specialRequests": "විශේෂ ඉල්ලීම්",
-      "advanceAmount": "අත්තිකාරම් මුදල"
+      "advanceAmount": "අත්තිකාරම් මුදල",
+      "guestPaid": "අමුත්තා ගෙවූ මුදල (මුළු)",
+      "platformFee": "Platform ගාස්තුව",
+      "platformFeeHint": "Airbnb / Booking.com තබා ගන්නා මුදල. ඉහත කාමර ගාස්තුව අමුත්තා රාත්‍රියකට ගෙවන මුදලයි.",
+      "bankCharges": "බැංකු / කාඩ් ගාස්තු",
+      "bankChargesHint": "මුදල ලැබෙන විට අඩු වන ගාස්තු (උදා: කාඩ් 3%, transfer ගාස්තු).",
+      "feesExplainer": "මුළු මුදල = අමුත්තා ගෙවූ මුදල − platform ගාස්තුව. අමුත්තාගේ printout එකේ පෙන්වන්නේ අමුත්තා ගෙවූ මුදලයි."
     },
     "viewDialog": {
       "guestInformation": "අමුත්තා තොරතුරු",
@@ -1518,8 +1524,8 @@
     }
   },
   "commissionManagement": {
-    "title": "කොමිස් කළමනාකරණය",
-    "subtitle": "{{location}} සඳහා එක් එක් වෙන්කිරීමේ කළමනාකරණ කොමිස්. ආදායම × වේදිකාවේ කොමිස් ප්‍රතිශතය.",
+    "title": "AirTravels වාර්තාව",
+    "subtitle": "{{location}} කළමනාකරණ කොමිස්: ලැබිය යුතු, ලැබුණු සහ තවම ලැබිය යුතු මුදල්.",
     "from": "සිට",
     "to": "දක්වා",
     "earnings": "ආදායම",
@@ -1539,6 +1545,47 @@
     "guest": "අමුත්තා",
     "dates": "දින",
     "nights": "රාත්‍රී {{count}}",
-    "upcomingBadge": "ඉදිරි"
+    "upcomingBadge": "ඉදිරි",
+    "commissionDue": "ලැබිය යුතු කොමිස්",
+    "paidToDate": "දැනට ලැබුණු",
+    "outstanding": "තවම ලැබිය යුතු",
+    "paymentsCount": "ගෙවීම් {{count}}ක් සටහන් කර ඇත",
+    "unpaidCount": "තවම නොගෙවූ වෙන්කිරීම් {{count}} ({{amount}}); ඉතිරිය ගෙවූ වෙන්කිරීම් වල වෙනස්කම්",
+    "howTitle": "කොමිස් ගණනය කරන ආකාරය",
+    "formula": "කොමිස් = (අමුත්තා ගෙවූ මුදල − Platform ගාස්තුව − බැංකු ගාස්තු) × ප්‍රතිශතය",
+    "howGross": "අමුත්තා ගෙවූ මුදල: අමුත්තා ගෙවූ සම්පූර්ණ මුදල (Airbnb gross earnings, හෝ direct මිල).",
+    "howFee": "Platform ගාස්තුව: Airbnb, Booking.com වැනි platform එක තබා ගන්නා මුදල.",
+    "howBank": "බැංකු ගාස්තු: transfer, මුදල් හුවමාරු හෝ කාඩ් ගාස්තු (උදා: කාඩ් ගෙවීම් වලට 3%).",
+    "gross": "අමුත්තා ගෙවූ",
+    "platformFee": "Platform ගාස්තුව",
+    "bankCharges": "බැංකු ගාස්තු",
+    "net": "ශුද්ධ",
+    "status": "තත්ත්වය",
+    "paid": "ගෙවූ",
+    "balance": "ශේෂය",
+    "payments": "ගෙවීම්",
+    "markPaid": "ගෙවූ ලෙස සලකුණු කරන්න ({{count}})",
+    "select": "වෙන්කිරීම තෝරන්න",
+    "state": {
+      "paid": "ගෙවා ඇත",
+      "unpaid": "නොගෙවූ",
+      "underpaid": "අඩුවෙන් ගෙවූ",
+      "overpaid": "වැඩියෙන් ගෙවූ",
+      "upcoming": "ඉදිරි"
+    },
+    "recordPayment": "කොමිස් ගෙවීමක් සටහන් කරන්න",
+    "recordPaymentHint": "වෙන්කිරීම් {{count}}, මුළු {{amount}}. ඒවා ගෙවූ ලෙස සලකුණු වේ.",
+    "paidOn": "ගෙවූ දිනය",
+    "method": "ක්‍රමය",
+    "reference": "යොමුව",
+    "note": "සටහන",
+    "amount": "මුදල",
+    "save": "ගෙවීම සුරකින්න",
+    "paymentRecorded": "ගෙවීම සටහන් කළා",
+    "paymentDeleted": "ගෙවීම මකා දැමුවා",
+    "noPayments": "තවම ගෙවීම් සටහන් කර නැත",
+    "deletePayment": "ගෙවීම මකන්න",
+    "deletePaymentHint": "{{date}} දින {{amount}} ගෙවීම මකන්නද? එහි වෙන්කිරීම් නැවත නොගෙවූ ලෙස පෙන්වයි.",
+    "delete": "මකන්න"
   }
 }

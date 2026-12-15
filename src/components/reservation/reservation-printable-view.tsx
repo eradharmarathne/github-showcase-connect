@@ -23,6 +23,7 @@ interface ReservationPrintableData {
 	nights: number;
 	room_rate: number;
 	total_amount: number;
+	platform_fee?: number | null;
 	advance_amount?: number;
 	paid_amount?: number;
 	balance_amount?: number;
@@ -104,6 +105,8 @@ const PrintableReservation = React.forwardRef<
 	HTMLDivElement,
 	ReservationPrintableViewProps
 >(({ reservation }, ref) => {
+	// Guests see what they paid, including any platform fee they paid to the platform
+	const platformFee = Number(reservation.platform_fee) || 0;
 	const getCurrencySymbol = (currency: string) => {
 		const symbols = { USD: "$", LKR: "Rs. ", EUR: "€", GBP: "£" };
 		return symbols[currency as keyof typeof symbols] || currency;
@@ -697,7 +700,10 @@ const PrintableReservation = React.forwardRef<
 								</td>
 								<td className="py-3 text-right font-medium">
 									{getCurrencySymbol(reservation.currency)}
-									{reservation.room_rate.toLocaleString()}
+									{(
+										(reservation.total_amount + platformFee) /
+										(reservation.nights || 1)
+									).toLocaleString(undefined, { maximumFractionDigits: 2 })}
 								</td>
 							</tr>
 							<tr className="border-b border-gray-200">
@@ -714,7 +720,7 @@ const PrintableReservation = React.forwardRef<
 								</td>
 								<td className="py-3 text-right font-bold text-lg text-gray-800">
 									{getCurrencySymbol(reservation.currency)}
-									{reservation.total_amount.toLocaleString()}
+									{(reservation.total_amount + platformFee).toLocaleString()}
 								</td>
 							</tr>
 							{reservation.advance_amount !== undefined &&
@@ -735,7 +741,9 @@ const PrintableReservation = React.forwardRef<
 								</td>
 								<td className="py-3 text-right text-gray-700 font-medium">
 									{getCurrencySymbol(reservation.currency)}
-									{(reservation.paid_amount || 0).toLocaleString()}
+									{(
+										(reservation.paid_amount || 0) + platformFee
+									).toLocaleString()}
 								</td>
 							</tr>
 							<tr>

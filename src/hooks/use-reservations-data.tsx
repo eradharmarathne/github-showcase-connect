@@ -4,6 +4,12 @@ import { useLocationContext } from "@/context/location-context";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 
+type BookingCharges = {
+	gross_amount?: number | null;
+	platform_fee?: number | null;
+	bank_charges?: number | null;
+};
+
 export type ReservationWithJoins = {
 	id: string;
 	reservation_number: string;
@@ -17,6 +23,9 @@ export type ReservationWithJoins = {
 	guest_passport_number?: string | null;
 	guest_share_token?: string | null;
 	guest_privacy_accepted_at?: string | null;
+	gross_amount?: number | null;
+	platform_fee?: number | null;
+	bank_charges?: number | null;
 	guest_nationality?: string | null;
 	guest_id_photos?: any;
 	adults: number;
@@ -178,6 +187,10 @@ export function useReservationsData() {
 					guest_id_photos: booking.guest_id_photos,
 					guest_share_token: booking.guest_share_token,
 					guest_privacy_accepted_at: booking.guest_privacy_accepted_at,
+					// Columns added after the generated types
+					gross_amount: (booking as BookingCharges).gross_amount,
+					platform_fee: (booking as BookingCharges).platform_fee,
+					bank_charges: (booking as BookingCharges).bank_charges,
 					adults: booking.adults || 0,
 					children: booking.children || 0,
 					check_in_date: checkInDate,
